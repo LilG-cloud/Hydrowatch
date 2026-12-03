@@ -1,0 +1,194 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1724" />
+    <title>HydroWatch | Water Monitoring System</title>
+  </head>
+
+  <body>
+    <div class="app-container">
+
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">💧</div>
+          <div>
+            <h2>HydroWatch</h2>
+            <span>Water Monitoring System</span>
+          </div>
+        </div>
+
+        <nav>
+          <a href="#" class="nav-link active">▦ Dashboard</a>
+          <a href="#readings" class="nav-link">◷ Sensor Readings</a>
+          <a href="#tank-info" class="nav-link">▤ Tank Information</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="online-dot"></span>
+          System Monitoring
+          <small>Version 1.0.0</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+
+        <header class="topbar">
+          <div>
+            <h1>Water Monitoring Dashboard</h1>
+            <p>Monitor your water tank level and sensor activity.</p>
+          </div>
+
+          <div class="system-status">
+            <span class="online-dot"></span>
+            <span id="connection-status">Connecting...</span>
+          </div>
+        </header>
+
+        <section class="welcome-section">
+          <div>
+            <h2>Water Tank Overview</h2>
+            <p id="last-updated">Waiting for sensor data...</p>
+          </div>
+          <button id="refresh-button">↻ Refresh Data</button>
+        </section>
+
+        <section class="stats-grid">
+
+          <article class="stat-card water-card">
+            <div class="stat-heading">
+              <span>Current Water Level</span>
+              <span>💧</span>
+            </div>
+            <h2 id="water-percentage">--%</h2>
+            <p>Percentage of tank capacity</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-heading">
+              <span>Water Level</span>
+              <span>📏</span>
+            </div>
+            <h2 id="water-level">-- cm</h2>
+            <p>Measured water height</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-heading">
+              <span>Sensor Distance</span>
+              <span>📡</span>
+            </div>
+            <h2 id="distance">-- cm</h2>
+            <p>Distance from ultrasonic sensor</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-heading">
+              <span>Water Sensor Value</span>
+              <span>🔌</span>
+            </div>
+            <h2 id="sensor-value">--</h2>
+            <p>Analog sensor reading</p>
+          </article>
+
+        </section>
+
+        <section class="content-grid">
+
+          <article class="panel water-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Tank Water Level</h3>
+                <p>Current tank capacity</p>
+              </div>
+              <span id="tank-status" class="status-badge">Waiting</span>
+            </div>
+
+            <div class="tank-container">
+              <div class="tank">
+                <div id="water-fill" class="water-fill"></div>
+                <div class="tank-label" id="tank-label">--%</div>
+              </div>
+            </div>
+
+            <div class="tank-details">
+              <span id="tank-name">Main Water Tank</span>
+              <span id="tank-capacity">Capacity: -- cm</span>
+            </div>
+          </article>
+
+          <article class="panel" id="tank-info">
+            <div class="panel-heading">
+              <div>
+                <h3>Tank Information</h3>
+                <p>Configured monitoring details</p>
+              </div>
+            </div>
+
+            <div class="info-list">
+              <div>
+                <span>Tank Name</span>
+                <strong id="info-name">--</strong>
+              </div>
+              <div>
+                <span>Location</span>
+                <strong id="info-location">--</strong>
+              </div>
+              <div>
+                <span>Tank Capacity</span>
+                <strong id="info-capacity">--</strong>
+              </div>
+              <div>
+                <span>Warning Threshold</span>
+                <strong id="info-warning">--</strong>
+              </div>
+              <div>
+                <span>Critical Threshold</span>
+                <strong id="info-critical">--</strong>
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+        <section class="panel readings-panel" id="readings">
+          <div class="panel-heading">
+            <div>
+              <h3>Recent Sensor Readings</h3>
+              <p>Latest readings received by HydroWatch</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Distance</th>
+                  <th>Water Level</th>
+                  <th>Percentage</th>
+                  <th>Sensor Value</th>
+                  <th>Date and Time</th>
+                </tr>
+              </thead>
+              <tbody id="readings-table">
+                <tr>
+                  <td colspan="6">Loading sensor readings...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer>
+          HydroWatch Water Monitoring System © 2026
+        </footer>
+
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
