@@ -59,23 +59,48 @@ app.get("/api/db-test", async (req, res) => {
     }
 });
 
-// MQTT connection
-const mqttClient = mqtt.connect(
-    process.env.MQTT_URL || "mqtt://localhost:1883",
-    {
-        username: process.env.MQTT_USERNAME,
-        password: process.env.MQTT_PASSWORD,
-        reconnectPeriod: 5000,
-        connectTimeout: 10000
-    }
-);
+
+// MQTT connection - EMQX Cloud
+const mqttUrl = process.env.MQTT_URL;
+const mqttUsername = process.env.MQTT_USERNAME;
+const mqttPassword = process.env.MQTT_PASSWORD;
+
+if (!mqttUrl) {
+    throw new Error("MQTT_URL is missing from Render environment variables.");
+}
+
+let parsedMqttUrl;
+
+try {
+    parsedMqttUrl = new URL(mqttUrl);
+} catch (error) {
+    throw new Error("Invalid MQTT_URL. Check your EMQX broker URL.");
+}
+
+if (parsedMqttUrl.protocol !== "mqtts:") {
+    throw new Error("Production MQTT_URL must use mqtts:// for EMQX Cloud.");
+}
+
+if (!mqttUsername || !mqttPassword) {
+    throw new Error("MQTT_USERNAME or MQTT_PASSWORD is missing.");
+}
+
+const mqttClient = mqtt.connect(mqttUrl, {
+    username: mqttUsername,
+    password: mqttPassword,
+    reconnectPeriod: 5000,
+    connectTimeout: 30000,
+    rejectUnauthorized: true,
+    clientId: "hydrowatch_render_backend"
+});
 
 // MQTT connected
 mqttClient.on("connect", () => {
-    console.log("Connected to Mosquitto MQTT broker.");
+    console.log("Connected to EMQX Cloud.");
 
     mqttClient.subscribe(
         "hydrowatch/tank/+/readings",
+        { qos: 0 },
         (error) => {
             if (error) {
                 console.error("MQTT subscription error:", error.message);
@@ -85,6 +110,72 @@ mqttClient.on("connect", () => {
         }
     );
 });
+
+// Receive sensor messages
+mqttClient.on("message", async (topic, message) => {
+    try {
+        const data = JSON.parse(message.toString());
+
+        const {
+            tank_id,
+            distance_cm,
+            water_level_cm,
+            water_percentage,
+            water_sensor_value
+        } = data;
+
+        if (
+            !Number.isInteger(Number(tank_id)) ||
+            !Number.isFinite(Number(distance_cm)) ||
+            !Number.isFinite(Number(water_level_cm)) ||
+            !Number.isFinite(Number(water_percentage))
+        ) {
+            console.error("Invalid sensor data received:", data);
+            return;
+        }
+
+        const result = await pool.query(
+            `INSERT INTO readings
+            (
+                tank_id,
+                distance_cm,
+                water_level_cm,
+                water_percentage,
+                water_sensor_value
+            )
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *`,
+            [
+                Number(tank_id),
+                Number(distance_cm),
+                Number(water_level_cm),
+                Number(water_percentage),
+                water_sensor_value == null
+                    ? null
+                    : Number(water_sensor_value)
+            ]
+        );
+
+        console.log("MQTT reading saved to PostgreSQL:", result.rows[0]);
+
+    } catch (error) {
+        console.error("MQTT message processing error:", error.message);
+    }
+});
+
+// MQTT errors
+mqttClient.on("error", (error) => {
+    console.error("EMQX connection error:", error.message);
+});
+
+mqttClient.on("reconnect", () => {
+    console.log("Reconnecting to EMQX Cloud...");
+});
+
+mqttClient.on("offline", () => {
+    console.log("EMQX connection is offline.");
+});
+
 
 // Receive sensor messages
 mqttClient.on("message", async (topic, message) => {
