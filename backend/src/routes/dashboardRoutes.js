@@ -35,7 +35,9 @@ router.get("/tanks", async (req, res) => {
 
         res.status(500).json({
             success: false,
-            message: "Failed to retrieve tank information."
+            message: "Failed to retrieve tank information.",
+            reason: error.message,
+            code: error.code
         });
     }
 });
